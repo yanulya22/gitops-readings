@@ -1,0 +1,47 @@
+name: gitops-ci
+on:
+  push:
+    branches: [main]
+    paths: [app/**]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-push-bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Tests
+        working-directory: app
+        run: npm test
+
+      - name: Login GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: app
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/readings:${{ github.sha }}
+
+      - name: Bump image tag in infra
+        run: |
+          sed -i "s|image: ghcr.io/.*/readings:.*|image: ghcr.io/${{ github.repository_owner }}/readings:${{ github.sha }}|" infra/deployment.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add infra/deployment.yaml
+          git commit -m "ci: bump readings image to ${{ github.sha }}"
+          git pull --rebase origin main
+          git push origin HEAD:main
