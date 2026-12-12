@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: readings
-          image: ghcr.io/yanulya22/readings:c940e3d3fcc6bdb11647191d231f3064c0cf1678
+          image: ghcr.io/yanulya22/readings:ec553e04b9408d940b29d3f17cd3fbb289375b4d
           ports:
             - containerPort: 8089
           readinessProbe:
