@@ -1,6 +1,6 @@
-const http = require('http');
+﻿const http = require('http');
 
-const MESSAGE = 'readings v1';
+const MESSAGE = 'readings v2';
 
 function handler(req, res) {
   if (req.url === '/health') {
